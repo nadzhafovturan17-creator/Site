@@ -1,1 +1,513 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0c0c0d">
+<title>Fast Time — Оригинальные часы</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{--bg:#0c0c0d;--surface:#151516;--surface2:#1c1b19;--gold:#c8ad68;--gold-light:#ead8a4;--white:#f5f3ee;--muted:#a6a39b;--line:rgba(200,173,104,.22);--serif:'Playfair Display',Georgia,serif;--sans:'DM Sans',Arial,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--white);font-family:var(--sans)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+
+.noise{position:fixed;inset:0;pointer-events:none;z-index:20;opacity:.025;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+header{height:78px;padding:0 7%;display:flex;align-items:center;justify-content:space-between;position:absolute;inset:0 0 auto;z-index:10;border-bottom:1px solid var(--line);background:#090909ad;backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.28em;font-size:16px;white-space:nowrap}
+.brand-mark{width:31px;height:31px;min-width:31px;border:1px solid var(--gold);border-radius:50%;display:block;flex-shrink:0}
+nav{display:flex;gap:32px;font-size:11px;line-height:1.5;letter-spacing:.12em;text-transform:uppercase;color:#c8c5bd}
+nav a:hover{color:var(--gold-light)}
+.header-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.cart-open{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;flex-shrink:0;background:transparent;border:1px solid var(--line);padding:11px 14px;color:var(--white);font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.cart-open span{display:inline-block;white-space:nowrap;color:var(--gold-light);margin:0}
+.header-cta{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--gold);padding:11px 14px;color:var(--gold-light);font-size:10px;letter-spacing:.13em;text-transform:uppercase;transition:.25s}
+.header-cta:hover{background:var(--gold);color:#111}
+.whatsapp-icon{width:17px;height:17px;flex-shrink:0}
+
+.hero{min-height:760px;height:100vh;max-height:950px;position:relative;overflow:hidden;display:flex;align-items:center;padding:125px 9% 80px;background:radial-gradient(ellipse at 75% 48%,#9c7b3a35,transparent 37%),linear-gradient(110deg,#0b0b0c,#151514 70%,#1b1915)}
+.hero:before,.hero:after{content:"";position:absolute;border:1px solid #c8ad6820;border-radius:50%;width:610px;height:610px;right:4%;top:12%;box-shadow:0 0 0 45px #c8ad6808,0 0 0 90px #c8ad6805}
+.hero:after{width:440px;height:440px;right:11%;top:23%;border-color:#c8ad6840;animation:orbit 55s linear infinite}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.hero-copy{position:relative;z-index:2;max-width:570px}
+.eyebrow,.kicker{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+.eyebrow:before,.scroll:before{display:none}
+h1{font:500 clamp(58px,7.4vw,100px)/1.08 var(--serif);letter-spacing:-.025em;margin:30px 0}
+h1 em{font-weight:400;color:var(--gold-light)}
+.hero-copy p{max-width:430px;color:#b7b4ab;font-size:14px;line-height:2.05;letter-spacing:.01em;margin:0 0 30px}
+.primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--gold);color:#15130e;border:1px solid var(--gold);padding:16px 23px;font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;transition:.25s}
+.primary:hover{background:var(--gold-light);transform:translateY(-2px);box-shadow:0 12px 32px #c8ad6828}
+.secondary{margin-left:22px;color:#e1d8c4;font-size:10px;letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid #c8ad6880;padding-bottom:5px}
+.video-note{margin-top:15px;font-size:10px;letter-spacing:.06em;color:var(--muted)}
+.video-note a{color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:3px}
+.video-note a:hover{color:var(--gold-light)}
+.hero-image{position:absolute;z-index:1;width:min(48vw,620px);height:min(48vw,620px);right:5%;top:50%;transform:translateY(-46%);animation:float 7s ease-in-out infinite}
+.hero-image img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 35px 48px #000b);mix-blend-mode:screen}
+@keyframes float{50%{margin-top:-13px}}
+.hero-meta{position:absolute;z-index:2;bottom:35px;left:9%;right:9%;display:flex;justify-content:space-between;color:#828078;font-size:9px;letter-spacing:.17em;text-transform:uppercase}
+.scroll:before{content:"";display:inline-block;width:34px;height:1px;background:var(--gold);vertical-align:middle;margin-right:11px}
+
+section{padding:105px 8%}
+.section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:45px}
+.section-title{font:500 clamp(36px,4.5vw,56px)/1.1 var(--serif);letter-spacing:-.03em;margin:14px 0 0}
+.section-note{max-width:270px;color:var(--muted);font-size:12px;line-height:1.8}
+
+.promise{background:#121211;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;border-block:1px solid var(--line);padding:0 8%}
+.promise-item{padding:28px 20px;display:flex;align-items:center;gap:15px}
+.promise-icon{width:39px;height:39px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:17px;flex-shrink:0}
+.promise-item b{font-size:11px;font-weight:600;display:block}
+.promise-item small{font-size:10px;color:var(--muted);display:block;margin-top:5px}
+
+.catalog{background:var(--bg)}
+.catalog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.product{min-width:0;display:flex;flex-direction:column;height:100%}
+.product-photo{height:340px;flex-shrink:0;position:relative;overflow:hidden;background:#191919}
+.product-photo img{width:100%;height:100%;object-fit:cover;filter:saturate(.78);transition:.65s}
+.product:hover img{transform:scale(1.055);filter:saturate(1)}
+.product-label{position:absolute;top:14px;left:14px;background:#0b0b0be0;color:var(--gold-light);font-size:8px;letter-spacing:.16em;padding:8px 10px;text-transform:uppercase}
+.product-info{padding:16px 2px;display:flex;flex-direction:column;flex:1}
+.product-type{font-size:9px;color:var(--gold);letter-spacing:.16em;text-transform:uppercase}
+.product-name{font:23px var(--serif);margin:8px 0}
+.product-desc{color:var(--muted);font-size:11px;line-height:1.6;margin:0 0 14px;flex:1}
+.product-link{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;box-sizing:border-box;background:var(--gold);color:#15130e;border:1px solid var(--gold);padding:12px 17px;font-size:9px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;transition:.25s}
+.product-link:hover{background:var(--gold-light);transform:translateY(-2px)}
+
+.about{background:#151513;display:grid;grid-template-columns:1fr 1fr;gap:9%;align-items:center}
+.about-photo{height:500px;position:relative}
+.about-photo img{width:100%;height:100%;object-fit:cover;filter:saturate(.7)}
+.about-photo:after{content:"";position:absolute;inset:17px;border:1px solid #c8ad6877}
+.about-copy p{color:#b1aea5;font-size:13px;line-height:2;margin:23px 0}
+.about-points{display:grid;gap:13px;margin:25px 0}
+.about-points div{display:flex;gap:11px;align-items:center;color:#ded9cf;font-size:11px}
+.about-points span{color:var(--gold);font-size:16px}
+
+.how{background:#0d0d0e}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:25px}
+.step{border-top:1px solid var(--line);padding-top:20px}
+.step-number{font:34px var(--serif);color:var(--gold)}
+.step h3{font:22px var(--serif);margin:12px 0 8px}
+.step p{color:var(--muted);font-size:11px;line-height:1.8;margin:0}
+
+.reviews{background:#141412}
+.review-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
+.review{padding:25px;background:#1b1a17;border:1px solid var(--line)}
+.stars{color:var(--gold);letter-spacing:.2em}
+.review p{font:17px/1.6 var(--serif);color:#e7e0d2}
+.review small{color:var(--muted);font-size:9px;letter-spacing:.12em;text-transform:uppercase}
+
+.contact{text-align:center;background:radial-gradient(ellipse at 50% 100%,#c8ad6820,transparent 58%)}
+.contact p{max-width:470px;margin:18px auto 28px;color:var(--muted);font-size:12px;line-height:1.9}
+.contact .primary{margin:0 auto}
+.contact-note{display:block;margin-top:15px;color:#8d8a81;font-size:10px}
+
+footer{padding:37px 8%;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;color:#817e76;font-size:10px;letter-spacing:.08em}
+.footer-brand{color:var(--white);font-weight:700;letter-spacing:.25em}
+.footer-links{display:flex;gap:20px}
+
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .8s,transform .8s}
+.reveal.visible{opacity:1;transform:none}
+
+@media(max-width:900px){
+nav{gap:16px}
+.hero-image{right:-3%;opacity:.82;width:55vw;height:55vw}
+.catalog-grid{grid-template-columns:repeat(2,1fr)}
+.product-photo{height:320px}
+}
+
+@media(max-width:620px){
+header{height:68px;padding:0 5%}
+.brand{font-size:13px;letter-spacing:.12em;gap:8px}
+.brand-mark{width:28px;height:28px;min-width:28px}
+nav{display:none}
+.header-cta{padding:10px 9px;font-size:8px;gap:5px}
+.whatsapp-icon{width:15px;height:15px}
+.cart-open{padding:10px 9px;font-size:8px;letter-spacing:.08em}
+.header-actions{gap:7px}
+.hero{height:94svh;min-height:700px;padding:120px 7% 75px;align-items:flex-start}
+.hero-copy{margin-top:53px}
+.hero h1{font-size:clamp(42px,11.5vw,52px);line-height:1.08;margin:24px 0}
+.hero-copy p{font-size:12px;max-width:310px}
+.hero-image{width:80vw;height:80vw;right:-18%;top:78%;opacity:.22}
+.hero:before{width:420px;height:420px;right:-48%;top:37%}
+.hero:after{width:300px;height:300px;right:-24%;top:44%}
+.hero-meta{display:none}
+.secondary{margin-left:12px}
+section{padding:76px 6%}
+.section-head{display:block}
+.section-note{margin-top:16px}
+.promise{grid-template-columns:1fr;padding:10px 7%;gap:0}
+.promise-item{padding:16px 0}
+.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 11px}
+.product-photo{height:230px}
+.product-info{height:100%}
+.product-name{font-size:18px}
+.product-desc{font-size:10px}
+.about{grid-template-columns:1fr;gap:30px}
+.about-photo{height:340px;order:2}
+.about-copy{order:1}
+.steps,.review-grid{grid-template-columns:1fr;gap:25px}
+.review{padding:20px}
+.contact .section-title{font-size:40px}
+footer{padding:27px 6%;display:grid;gap:16px}
+.footer-links{flex-wrap:wrap;gap:14px}
+}
+
+@media(prefers-reduced-motion:reduce){
+*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+
+<body>
+<div class="noise"></div>
+
+<header>
+  <a class="brand" href="#top">
+    <span class="brand-mark"></span>
+    Fast Time
+  </a>
+
+  <div class="header-actions">
+    <button class="cart-open" id="cartOpen" type="button">
+      Корзина <span id="cartCount">0</span>
+    </button>
+
+    <a class="header-cta" href="https://wa.me/" target="_blank" rel="noopener" aria-label="WhatsApp">
+      <svg class="whatsapp-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M20.52 3.48A11.82 11.82 0 0 0 12.08 0C5.5 0 .15 5.35.15 11.93c0 2.1.55 4.15 1.6 5.96L0 24l6.27-1.64a11.9 11.9 0 0 0 5.8 1.48h.01c6.58 0 11.93-5.35 11.93-11.93 0-3.19-1.24-6.18-3.49-8.43ZM12.08 21.8a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.72.97.99-3.63-.23-.37a9.86 9.86 0 0 1-1.52-5.25c0-5.45 4.44-9.89 9.9-9.89a9.82 9.82 0 0 1 7 2.9 9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.89-9.9 9.89Zm5.43-7.4c-.3-.15-1.77-.87-2.05-.97-.28-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.48-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.5 1.69.64.71.23 1.36.2 1.87.12.57-.08 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35Z"/>
+      </svg>
+      WhatsApp ↗
+    </a>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="hero-copy reveal visible">
+    <div class="eyebrow">Fast Time · Оригинальные мужские часы</div>
+    <h1>Ваш стиль.<br><em>Ваше время.</em></h1>
+    <p>Подберите часы, которые подчеркнут ваш характер. Оригинальные модели, гарантия на механизм и доставка по всему миру.</p>
+    <a class="primary" href="#catalog">Смотреть коллекцию ↗</a>
+    <div class="video-note">
+      <a href="https://wa.me/" target="_blank" rel="noopener">Видеообзор можно запросить по желанию ↗</a>
+    </div>
+  </div>
+
+  <div class="hero-image">
+    <img src="https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=1000&q=90" alt="Наручные часы Fast Time">
+  </div>
+
+  <div class="hero-meta">
+    <span>Оригинальные часы</span>
+    <span class="scroll">Выберите свою модель</span>
+    <span>Доставка по всему миру</span>
+  </div>
+</section>
+
+<div class="promise">
+  <div class="promise-item">
+    <span class="promise-icon">✧</span>
+    <div><b>Только оригинальные часы</b><small>Внимание к подлинности каждой модели</small></div>
+  </div>
+  <div class="promise-item">
+    <span class="promise-icon">◷</span>
+    <div><b>Гарантия на механизм</b><small>Уверенность в точности и качестве</small></div>
+  </div>
+  <div class="promise-item">
+    <span class="promise-icon">◇</span>
+    <div><b>Доставка по всему миру</b><small>Отправка заказа в ваш город</small></div>
+  </div>
+</div>
+
+<section class="catalog" id="catalog">
+  <div class="section-head reveal">
+    <div>
+      <div class="kicker">Коллекция Fast Time</div>
+      <h2 class="section-title">Найдите часы<br>своего характера.</h2>
+    </div>
+    <p class="section-note">Выберите понравившийся стиль и напишите нам — отправим видеообзор конкретной модели в WhatsApp.</p>
+  </div>
+
+  <div class="catalog-grid">
+
+    <article class="product reveal">
+      <div class="product-photo">
+        <img src="https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=900&q=85" alt="Классические часы на металлическом браслете">
+        <span class="product-label">Классика</span>
+      </div>
+      <div class="product-info">
+        <div class="product-type">Сдержанный стиль</div>
+        <h3 class="product-name">Классические модели</h3>
+        <p class="product-desc">Элегантный дизайн для повседневного образа и особых случаев.</p>
+        <button class="product-link add-to-cart" type="button">В корзину +</button>
+      </div>
+    </article>
+
+    <article class="product reveal">
+      <div class="product-photo">
+        <img src="https://images.unsplash.com/photo-1547996160-81dfa63595aa?auto=format&fit=crop&w=900&q=85" alt="Современные наручные часы">
+        <span class="product-label">Современные</span>
+      </div>
+      <div class="product-info">
+        <div class="product-type">Городской характер</div>
+        <h3 class="product-name">Современные модели</h3>
+        <p class="product-desc">Выразительные детали и уверенный стиль на каждый день.</p>
+        <button class="product-link add-to-cart" type="button">В корзину +</button>
+      </div>
+    </article>
+
+    <article class="product reveal">
+      <div class="product-photo">
+        <img src="https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=900&q=85" alt="Часы с классическим циферблатом">
+        <span class="product-label">Элегантность</span>
+      </div>
+      <div class="product-info">
+        <div class="product-type">Акцент на деталях</div>
+        <h3 class="product-name">Элегантные модели</h3>
+        <p class="product-desc">Лаконичный силуэт, который легко дополнит ваш образ.</p>
+        <button class="product-link add-to-cart" type="button">В корзину +</button>
+      </div>
+    </article>
+
+    <article class="product reveal">
+      <div class="product-photo">
+        <img src="https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?auto=format&fit=crop&w=900&q=85" alt="Спортивные часы">
+        <span class="product-label">Спортивный стиль</span>
+      </div>
+      <div class="product-info">
+        <div class="product-type">Динамика</div>
+        <h3 class="product-name">Спортивные модели</h3>
+        <p class="product-desc">Яркий характер и функциональный внешний вид.</p>
+        <button class="product-link add-to-cart" type="button">В корзину +</button>
+      </div>
+    </article>
+
+    <article class="product reveal">
+      <div class="product-photo">
+        <img src="https://images.unsplash.com/photo-1539874754764-5a96559165b0?auto=format&fit=crop&w=900&q=85" alt="Часы с металлическим корпусом">
+        <span class="product-label">Металл</span>
+      </div>
+      <div class="product-info">
+        <div class="product-type">Современная классика</div>
+        <h3 class="product-name">Металлический браслет</h3>
+        <p class="product-desc">Универсальный вариант с выразительной фактурой.</p>
+        <button class="product-link add-to-cart" type="button">В корзину +</button>
+      </div>
+    </article>
+
+    <article class="product reveal">
+      <div class="product-photo">
+        <img src="https://images.unsplash.com/photo-1614164185128-e4ec99c436d7?auto=format&fit=crop&w=900&q=85" alt="Премиальные часы">
+        <span class="product-label">Особый выбор</span>
+      </div>
+      <div class="product-info">
+        <div class="product-type">Выразительный акцент</div>
+        <h3 class="product-name">Премиальные модели</h3>
+        <p class="product-desc">Для тех, кто ценит детали и индивидуальность.</p>
+        <button class="product-link add-to-cart" type="button">В корзину +</button>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section class="about" id="about">
+  <div class="about-photo reveal">
+    <img src="https://images.unsplash.com/photo-1509941943102-10c232535736?auto=format&fit=crop&w=1000&q=85" alt="Детали наручных часов">
+  </div>
+
+  <div class="about-copy reveal">
+    <div class="kicker">О Fast Time</div>
+    <h2 class="section-title">Покупка должна<br>быть уверенной.</h2>
+    <p>Выбирая часы, важно увидеть не только фотографию, но и детали. Поэтому вы можете написать нам в WhatsApp и получить видеообзор понравившейся модели перед оформлением заказа.</p>
+
+    <div class="about-points">
+      <div><span>✓</span> Только оригинальные часы</div>
+      <div><span>✓</span> Гарантия на механизм</div>
+      <div><span>✓</span> Доставка по всему миру</div>
+      <div><span>✓</span> Помощь с выбором модели</div>
+    </div>
+
+    <a class="primary" href="https://wa.me/" target="_blank" rel="noopener">Запросить видеообзор (по желанию) ↗</a>
+  </div>
+</section>
+
+<section class="how">
+  <div class="section-head reveal">
+    <div>
+      <div class="kicker">Просто и удобно</div>
+      <h2 class="section-title">Заказ за 2 минуты.</h2>
+    </div>
+    <p class="section-note">Никаких сложных форм — свяжитесь с Fast Time напрямую.</p>
+  </div>
+
+  <div class="steps">
+    <article class="step reveal">
+      <div class="step-number">01</div>
+      <h3>Выберите часы</h3>
+      <p>Посмотрите подборку моделей на сайте и найдите ту, которая вам нравится.</p>
+    </article>
+
+    <article class="step reveal">
+      <div class="step-number">02</div>
+      <h3>Получите видеообзор</h3>
+      <p>При желании запросите видеообзор понравившейся модели в WhatsApp.</p>
+    </article>
+
+    <article class="step reveal">
+      <div class="step-number">03</div>
+      <h3>Оформите заказ</h3>
+      <p>Уточним детали заказа и доставки. Отправляем по всему миру.</p>
+    </article>
+  </div>
+</section>
+
+<section class="reviews" id="reviews">
+  <div class="section-head reveal">
+    <div>
+      <div class="kicker">Мнение покупателей</div>
+      <h2 class="section-title">Отзывы и отправки.</h2>
+    </div>
+    <p class="section-note">Больше отзывов и видео отправок смотрите в актуальных историях Instagram Fast Time.</p>
+  </div>
+
+  <div class="review-grid">
+    <article class="review reveal">
+      <div class="stars">★★★★★</div>
+      <p>Отзывы покупателей можно посмотреть в актуальных историях Instagram Fast Time.</p>
+      <small>Отзывы · Instagram</small>
+    </article>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <a class="footer-brand" href="#top">Fast Time</a>
+  <span>© 2026 Fast Time. Все права защищены.</span>
+  <div class="footer-links">
+    <a href="#catalog">Каталог</a>
+    <a href="#about">О магазине</a>
+    <a href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a>
+  </div>
+</footer>
+
+<div class="cart-shade" id="cartShade"></div>
+
+<aside class="cart-drawer" id="cartDrawer" aria-label="Корзина">
+  <div class="cart-top">
+    <h2>Ваша корзина</h2>
+    <button id="cartClose" type="button" aria-label="Закрыть">×</button>
+  </div>
+
+  <div id="cartItems" class="cart-items">
+    <p class="cart-empty">Корзина пока пуста.</p>
+  </div>
+
+  <button class="primary cart-order" id="cartOrder" type="button">Отправить заказ в WhatsApp ↗</button>
+  <p class="cart-hint">Стоимость и наличие уточняются у магазина.</p>
+</aside>
+
+<style>
+.cart-shade{position:fixed;inset:0;background:#000a;z-index:40;opacity:0;pointer-events:none;transition:.25s}
+.cart-shade.open{opacity:1;pointer-events:auto}
+.cart-drawer{position:fixed;z-index:41;right:0;top:0;width:min(410px,100%);height:100%;background:#141413;border-left:1px solid var(--line);padding:25px;transform:translateX(105%);transition:.3s;display:flex;flex-direction:column}
+.cart-drawer.open{transform:none}
+.cart-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:15px}
+.cart-top h2{font:26px var(--serif);margin:0}
+.cart-top button{background:none;border:0;color:var(--white);font-size:28px}
+.cart-items{flex:1;overflow:auto;padding:18px 0}
+.cart-empty{color:var(--muted);font-size:13px;text-align:center;padding:35px 0}
+.cart-line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font:17px var(--serif)}
+.cart-line button{border:1px solid var(--line);background:none;color:var(--gold-light);padding:6px 10px}
+.cart-order{width:100%;text-align:center}
+.cart-hint{font-size:10px;color:var(--muted);line-height:1.6}
+@media(max-width:620px){.cart-drawer{padding:20px}}
+</style>
+
+<script>
+const io=new IntersectionObserver(entries=>entries.forEach(e=>{
+  if(e.isIntersecting){
+    e.target.classList.add('visible');
+    io.unobserve(e.target);
+  }
+}),{threshold:.12});
+
+document.querySelectorAll('.reveal:not(.visible)').forEach(el=>io.observe(el));
+
+const cart=[];
+const cartDrawer=document.getElementById('cartDrawer');
+const cartShade=document.getElementById('cartShade');
+const cartItems=document.getElementById('cartItems');
+const cartCount=document.getElementById('cartCount');
+
+function renderCart(){
+  cartCount.textContent=cart.length;
+  cartItems.innerHTML=cart.length
+    ?cart.map((name,i)=>`<div class="cart-line"><span>${name}</span><button type="button" data-delete="${i}">Убрать</button></div>`).join('')
+    :'<p class="cart-empty">Корзина пока пуста.</p>';
+}
+
+function openCart(){
+  cartDrawer.classList.add('open');
+  cartShade.classList.add('open');
+}
+
+function closeCart(){
+  cartDrawer.classList.remove('open');
+  cartShade.classList.remove('open');
+}
+
+document.getElementById('cartOpen').addEventListener('click',openCart);
+document.getElementById('cartClose').addEventListener('click',closeCart);
+cartShade.addEventListener('click',closeCart);
+
+document.querySelectorAll('.product').forEach(card=>{
+  const button=card.querySelector('.add-to-cart');
+
+  if(button){
+    button.addEventListener('click',()=>{
+      const name=card.querySelector('.product-name').textContent.trim();
+      cart.push(name);
+      renderCart();
+      button.textContent='Добавлено ✓';
+      setTimeout(()=>button.textContent='В корзину +',1100);
+    });
+  }
+});
+
+cartItems.addEventListener('click',e=>{
+  const b=e.target.closest('[data-delete]');
+  if(b){
+    cart.splice(Number(b.dataset.delete),1);
+    renderCart();
+  }
+});
+
+document.getElementById('cartOrder').addEventListener('click',()=>{
+  if(!cart.length){
+    alert('Сначала добавьте часы в корзину.');
+    return;
+  }
+
+  const message='Здравствуйте! Хочу уточнить наличие и оформить заказ:\n'
+    +cart.map((x,i)=>(i+1)+'. '+x).join('\n');
+
+  const url='https://wa.me/?text='+encodeURIComponent(message);
+  window.open(url,'_blank');
+});
+
+renderCart();
+</script>
+
+</body>
+</html>
+
